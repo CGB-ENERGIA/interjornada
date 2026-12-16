@@ -61,6 +61,13 @@ li { background: #fff; border-radius: 12px; padding: 12px; font-size: 14px; font
 li strong { display: block; font-size: 16px; }
 li span { color: var(--suave); }
 li .linha { margin-top: 10px; }
+summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--vinho); cursor: pointer; }
+summary::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+details[open] summary::before { transform: rotate(45deg); }
+dl { margin: 4px 0 12px; }
+dt { font-size: 13px; color: var(--suave); }
+dd { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+details img { display: block; width: 100%; border: 1px solid var(--linha); border-radius: 10px; }
 li button { min-height: 44px; font-size: 14px; }
 #opcoes { margin: -6px 0 12px; gap: 6px; }
 #opcoes li { padding: 0; background: none; }

@@ -1,5 +1,5 @@
 // Rede primeiro (para receber atualizações); sem sinal, usa a cópia guardada.
-const CACHE = 'interjornada-v8';
+const CACHE = 'interjornada-v9';
 const ARQUIVOS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-branca.png', 'icons/logo-cor.png', 'icons/simbolo.png'];
 
 self.addEventListener('install', (e) => {

@@ -155,6 +155,34 @@ async function operar(modo, acao) {
   });
 }
 
+// todos os dados do registro, montados só quando a pessoa abre
+function detalhes(r) {
+  const bloco = document.createElement('details');
+  bloco.append(Object.assign(document.createElement('summary'), { textContent: 'Ver registro completo' }));
+  bloco.addEventListener('toggle', () => {
+    if (!bloco.open || bloco.querySelector('dl')) return;
+    const dados = document.createElement('dl');
+    for (const [rotulo, valor] of [
+      ['Colaborador', r.nome],
+      ['Chapa', r.confirmado ? r.chapa : `${r.chapa} (não confirmada na lista)`],
+      ['Turno padrão', r.turno ? `${r.turno} às ${r.turnoFim || '—'}` : '—'],
+      ['Parada', fmt(r.parada)],
+      ['Repousos', descRepouso[r.repouso]],
+      ['Retorno a partir de', `${hora(r.retorno)} de ${dia(r.retorno)}`],
+      ['Foto registrada em', fmt(r.tiradaEm)],
+      ['Localização', textoLocal(r.local)],
+    ]) {
+      dados.append(
+        Object.assign(document.createElement('dt'), { textContent: rotulo }),
+        Object.assign(document.createElement('dd'), { textContent: valor }),
+      );
+    }
+    bloco.append(dados);
+    if (r.relatorio) bloco.append(Object.assign(document.createElement('img'), { src: URL.createObjectURL(r.relatorio), alt: 'Relatório com a foto do registro' }));
+  });
+  return bloco;
+}
+
 async function listar() {
   const limite = Date.now() - DIAS_GUARDA * 86400000;
   const todos = await operar('readonly', (s) => s.getAll());
@@ -183,7 +211,7 @@ async function listar() {
       listar();
     };
     linha.append(enviar, apagar);
-    li.append(titulo, texto, linha);
+    li.append(titulo, texto, detalhes(r), linha);
     return li;
   }));
   $('vazio').hidden = validos.length > 0;
@@ -296,7 +324,7 @@ async function montarRelatorio(r, imagemFoto) {
 
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, L, tela.height);
-  marcaDagua(ctx, logoCor, 0, 0, L, tela.height, 220, 0.09);
+  marcaDagua(ctx, logoCor, 0, 0, L, tela.height, 220, 0.18);
 
   ctx.fillStyle = '#711424';
   ctx.fillRect(0, 0, L, 160);
@@ -328,10 +356,10 @@ async function montarRelatorio(r, imagemFoto) {
   ctx.font = '600 44px system-ui, sans-serif';
   ctx.fillText(dia(r.retorno), L / 2, 830);
   ctx.textAlign = 'left';
-  marcaDagua(ctx, logoBranca, M, 520, L - 2 * M, 350, 160, 0.17); // por cima do horário
+  marcaDagua(ctx, logoBranca, M, 520, L - 2 * M, 350, 160, 0.3); // por cima do horário
 
   ctx.drawImage(imagemFoto, (L - fw) / 2, 910, fw, fh);
-  marcaDagua(ctx, logoBranca, (L - fw) / 2, 910, fw, fh, 200, 0.07);
+  marcaDagua(ctx, logoBranca, (L - fw) / 2, 910, fw, fh, 200, 0.16);
 
   const base = 910 + fh;
   escrever(`Foto registrada em ${new Date(r.tiradaEm).toLocaleString('pt-BR')}`, M, base + 60, 30, 600);
