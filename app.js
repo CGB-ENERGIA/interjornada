@@ -111,11 +111,25 @@ async function revalidar() {
 }
 
 // ---------- cálculo ----------
+const horaValida = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+
+// data local no formato AAAA-MM-DD, "atras" dias antes de hoje
+function diaISO(atras = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - atras);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function diaEscolhido() {
+  const tipo = document.querySelector('[name=dia]:checked')?.value;
+  return tipo === 'outro' ? $('data').value : diaISO(tipo === 'ontem' ? 1 : 0);
+}
+
 function calcular() {
-  const valor = $('parada').value;
+  const data = diaEscolhido();
   const marcado = document.querySelector('[name=repouso]:checked');
-  if (!valor || !marcado) return null;
-  const parada = new Date(valor);
+  if (!data || !horaValida($('parada').value) || !marcado) return null;
+  const parada = new Date(`${data}T${$('parada').value}`);
   if (isNaN(parada)) return null;
   const repouso = Number(marcado.value);
   const horas = 11 + 24 * repouso;
@@ -123,13 +137,16 @@ function calcular() {
 }
 
 function atualizar() {
+  $('data').hidden = document.querySelector('[name=dia]:checked')?.value !== 'outro';
+  const invalida = [...document.querySelectorAll('.hora')].some((c) => c.value.length === 5 && !horaValida(c.value));
+  $('erroHora').textContent = invalida ? 'Hora inválida. Use de 00:00 a 23:59.' : '';
   const c = calcular();
   $('retornoHora').textContent = c ? hora(c.retorno) : '--:--';
   $('retornoDia').textContent = c ? dia(c.retorno) : 'Informe a parada e o repouso';
   $('detalhe').textContent = c ? `${c.horas}h após a parada` : '';
   const falta = [
     !($('chapa').value.trim() && $('nome').value.trim()) && 'identificação',
-    !($('turno').value && $('turnoFim').value) && 'turno padrão',
+    !(horaValida($('turno').value) && horaValida($('turnoFim').value)) && 'turno padrão',
     !c && 'parada e repouso',
     !foto && 'foto',
   ].filter(Boolean);
@@ -428,9 +445,18 @@ async function salvar() {
 }
 
 function travar(sim) {
-  document.querySelectorAll('#busca, #chapa, #nome, #turno, #turnoFim, #parada, [name=repouso]').forEach((e) => (e.disabled = sim));
+  document.querySelectorAll('#busca, #chapa, #nome, #turno, #turnoFim, #parada, #data, #agora, [name=dia], [name=repouso]').forEach((e) => (e.disabled = sim));
   $('abrir').hidden = $('salvar').hidden = sim;
   $('whats').hidden = $('novo').hidden = !sim;
+}
+
+function marcarAgora() {
+  const d = new Date();
+  $('dataHoje').textContent = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  $('dataOntem').textContent = new Date(d.getTime() - 86400000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  document.querySelector('[name=dia][value=hoje]').checked = true;
+  $('data').value = $('data').max = diaISO();
+  $('parada').value = d.toTimeString().slice(0, 5);
 }
 
 function limpar() {
@@ -442,14 +468,27 @@ function limpar() {
   $('turno').value = localStorage.getItem('turno') || '';
   $('turnoFim').value = localStorage.getItem('turnoFim') || '';
   document.querySelectorAll('[name=repouso]').forEach((e) => (e.checked = false));
-  const agora = new Date();
-  $('parada').value = new Date(agora - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  marcarAgora();
   atualizar();
   revalidar();
 }
 
 // ---------- início ----------
 $('prazo').textContent = DIAS_GUARDA;
+document.querySelectorAll('.hora').forEach((campo) => {
+  campo.addEventListener('input', () => {
+    const n = campo.value.replace(/\D/g, '').slice(0, 4);
+    campo.value = n.length > 2 ? `${n.slice(0, -2)}:${n.slice(-2)}` : n;
+  });
+  // "7" ou "17" viram 07:00 ou 17:00 ao sair do campo
+  campo.addEventListener('blur', () => {
+    if (/^\d{1,2}$/.test(campo.value)) campo.value = `${campo.value.padStart(2, '0')}:00`;
+    else if (/^\d:\d\d$/.test(campo.value)) campo.value = `0${campo.value}`;
+    atualizar();
+  });
+  campo.addEventListener('focus', () => campo.select());
+});
+$('agora').onclick = () => { marcarAgora(); atualizar(); };
 document.querySelector('main').addEventListener('input', atualizar);
 $('busca').addEventListener('input', () => {
   consulta++;

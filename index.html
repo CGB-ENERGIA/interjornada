@@ -38,15 +38,26 @@
     <h2>Parada da atividade</h2>
     <div class="linha">
       <label>Início do turno padrão
-        <input id="turno" type="time">
+        <input id="turno" class="hora" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="07:00">
       </label>
       <label>Fim do turno padrão
-        <input id="turnoFim" type="time">
+        <input id="turnoFim" class="hora" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="17:00">
       </label>
     </div>
-    <label>Data e hora em que parou
-      <input id="parada" type="datetime-local">
-    </label>
+    <fieldset class="dias">
+      <legend>Dia em que parou</legend>
+      <label class="opcao"><input type="radio" name="dia" value="hoje"><span>Hoje<small id="dataHoje"></small></span></label>
+      <label class="opcao"><input type="radio" name="dia" value="ontem"><span>Ontem<small id="dataOntem"></small></span></label>
+      <label class="opcao"><input type="radio" name="dia" value="outro"><span>Outro<small>escolher</small></span></label>
+    </fieldset>
+    <input id="data" type="date" aria-label="Data em que parou" hidden>
+    <label for="parada">Hora em que parou</label>
+    <div class="linha agrupado">
+      <input id="parada" class="hora" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="17:30">
+      <button type="button" id="agora" class="secundario">Agora</button>
+    </div>
+    <p class="nota">Digite só os números: 1730 vira 17:30.</p>
+    <p id="erroHora" class="aviso" role="alert"></p>
     <fieldset>
       <legend>Repousos consecutivos</legend>
       <label class="opcao"><input type="radio" name="repouso" value="0"><span>Nenhum<small>11h</small></span></label>

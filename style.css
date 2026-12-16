@@ -20,6 +20,12 @@ input:not([type=radio]), textarea { display: block; width: 100%; min-width: 0; m
 input:read-only:not([type=radio]) { background: var(--fundo); }
 input:disabled { opacity: .7; }
 textarea { resize: vertical; }
+fieldset.dias { margin-bottom: 8px; }
+#data { margin: 0 0 12px; }
+.agrupado { margin: 6px 0; }
+.agrupado .hora { flex: 1; margin: 0; }
+.agrupado button { width: auto; padding: 0 18px; }
+input.hora:not([type=radio]) { font-size: 22px; font-weight: 600; text-align: center; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .opcao { position: relative; margin: 0; text-align: center; font-size: 16px; }
