@@ -20,8 +20,9 @@ input:not([type=radio]), textarea { display: block; width: 100%; min-width: 0; m
 input:read-only:not([type=radio]) { background: var(--fundo); }
 input:disabled { opacity: .7; }
 textarea { resize: vertical; }
-fieldset.dias { margin-bottom: 8px; }
-#data { margin: 0 0 12px; }
+#data { appearance: none; -webkit-appearance: none; min-height: 52px; font-size: 18px; font-weight: 600; padding-right: 48px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23711424' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") right 12px center / 24px no-repeat; cursor: pointer; }
+#data::-webkit-calendar-picker-indicator { display: none; }
+#data:disabled { background-color: #fff; }
 .agrupado { margin: 6px 0; }
 .agrupado .hora { flex: 1; margin: 0; }
 .agrupado button { width: auto; padding: 0 18px; }

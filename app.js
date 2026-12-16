@@ -17,6 +17,7 @@ let salvo = null;      // registro já salvo que está na tela
 let confirmado = false; // nome veio da lista oficial
 let stream = null;
 let lado = 'user';
+let paradaEditada = false; // enquanto não mexer, a parada acompanha o relógio
 let posicao = null;
 
 // ---------- identificação ----------
@@ -113,33 +114,29 @@ async function revalidar() {
 // ---------- cálculo ----------
 const horaValida = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 
-// data local no formato AAAA-MM-DD, "atras" dias antes de hoje
-function diaISO(atras = 0) {
+// data local de hoje no formato AAAA-MM-DD
+function diaISO() {
   const d = new Date();
-  d.setDate(d.getDate() - atras);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function diaEscolhido() {
-  const tipo = document.querySelector('[name=dia]:checked')?.value;
-  return tipo === 'outro' ? $('data').value : diaISO(tipo === 'ontem' ? 1 : 0);
-}
-
 function calcular() {
-  const data = diaEscolhido();
+  const data = $('data').value;
   const marcado = document.querySelector('[name=repouso]:checked');
   if (!data || !horaValida($('parada').value) || !marcado) return null;
   const parada = new Date(`${data}T${$('parada').value}`);
-  if (isNaN(parada)) return null;
+  if (isNaN(parada) || parada > Date.now()) return null; // só agora ou antes
   const repouso = Number(marcado.value);
   const horas = 11 + 24 * repouso;
   return { parada: parada.getTime(), repouso, horas, retorno: parada.getTime() + horas * 3600000 };
 }
 
 function atualizar() {
-  $('data').hidden = document.querySelector('[name=dia]:checked')?.value !== 'outro';
   const invalida = [...document.querySelectorAll('.hora')].some((c) => c.value.length === 5 && !horaValida(c.value));
-  $('erroHora').textContent = invalida ? 'Hora inválida. Use de 00:00 a 23:59.' : '';
+  const data = $('data').value;
+  const futura = data && horaValida($('parada').value) && new Date(`${data}T${$('parada').value}`) > Date.now();
+  $('erroHora').textContent = invalida ? 'Hora inválida. Use de 00:00 a 23:59.'
+    : futura ? 'A parada não pode ser no futuro. Informe a hora atual ou uma anterior.' : '';
   const c = calcular();
   $('retornoHora').textContent = c ? hora(c.retorno) : '--:--';
   $('retornoDia').textContent = c ? dia(c.retorno) : 'Informe a parada e o repouso';
@@ -445,16 +442,13 @@ async function salvar() {
 }
 
 function travar(sim) {
-  document.querySelectorAll('#busca, #chapa, #nome, #turno, #turnoFim, #parada, #data, #agora, [name=dia], [name=repouso]').forEach((e) => (e.disabled = sim));
+  document.querySelectorAll('#busca, #chapa, #nome, #turno, #turnoFim, #parada, #data, #agora, [name=repouso]').forEach((e) => (e.disabled = sim));
   $('abrir').hidden = $('salvar').hidden = sim;
   $('whats').hidden = $('novo').hidden = !sim;
 }
 
 function marcarAgora() {
   const d = new Date();
-  $('dataHoje').textContent = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  $('dataOntem').textContent = new Date(d.getTime() - 86400000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  document.querySelector('[name=dia][value=hoje]').checked = true;
   $('data').value = $('data').max = diaISO();
   $('parada').value = d.toTimeString().slice(0, 5);
 }
@@ -468,6 +462,7 @@ function limpar() {
   $('turno').value = localStorage.getItem('turno') || '';
   $('turnoFim').value = localStorage.getItem('turnoFim') || '';
   document.querySelectorAll('[name=repouso]').forEach((e) => (e.checked = false));
+  paradaEditada = false;
   marcarAgora();
   atualizar();
   revalidar();
@@ -488,7 +483,10 @@ document.querySelectorAll('.hora').forEach((campo) => {
   });
   campo.addEventListener('focus', () => campo.select());
 });
-$('agora').onclick = () => { marcarAgora(); atualizar(); };
+// no computador o ícone desenhado não abre o calendário sozinho
+$('data').onclick = () => { try { $('data').showPicker(); } catch {} };
+$('agora').onclick = () => { paradaEditada = false; marcarAgora(); atualizar(); };
+document.querySelectorAll('#parada, #data').forEach((e) => e.addEventListener('input', () => { paradaEditada = true; }));
 document.querySelector('main').addEventListener('input', atualizar);
 $('busca').addEventListener('input', () => {
   consulta++;
@@ -505,7 +503,7 @@ $('whats').onclick = () => compartilhar(salvo);
 $('novo').onclick = () => { limpar(); scrollTo(0, 0); };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pararCamera();
-  else { listar(); if (!salvo && guardado()) revalidar(); }
+  else { if (!salvo && !paradaEditada) { marcarAgora(); atualizar(); } listar(); if (!salvo && guardado()) revalidar(); }
 });
 
 let pedidoInstalacao;
