@@ -1,0 +1,7 @@
+privado/
+dados/
+.env
+.env.*
+*.xlsx
+*.log
+servidor.js

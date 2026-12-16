@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#711424">
+<title>Lista de colaboradores · CGB</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1><img src="icons/logo-branca.png" alt="CGB">Colaboradores</h1></header>
+<main>
+  <form id="form" class="card">
+    <h2>Atualizar a lista</h2>
+    <p class="nota">Escolha a planilha com a aba <b>ATIVOS</b> (colunas CHAPA e NOME), confira e envie. A lista enviada substitui a anterior.</p>
+    <label>Planilha do Excel (.xlsx)
+      <input id="arquivo" type="file" accept=".xlsx">
+    </label>
+    <label>Chapa e nome (ou cole aqui)
+      <textarea id="lista" rows="12" spellcheck="false" placeholder="1001&#9;Nome do colaborador"></textarea>
+    </label>
+    <p id="contagem" class="nota">Nenhuma linha válida.</p>
+    <label>Senha do administrador
+      <input id="senha" type="password" autocomplete="current-password" required>
+    </label>
+    <button id="enviar" disabled>Atualizar lista</button>
+    <p id="aviso" class="aviso" role="status"></p>
+  </form>
+</main>
+<script src="xlsx.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

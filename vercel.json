@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/montar-public.js",
+  "outputDirectory": "public",
+  "regions": ["gru1"],
+  "functions": { "api/index.js": { "includeFiles": "db/*.sql" } },
+  "rewrites": [{ "source": "/api/:caminho*", "destination": "/api/index" }]
+}

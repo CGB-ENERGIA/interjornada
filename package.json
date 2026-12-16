@@ -1,0 +1,8 @@
+{
+  "name": "cgb-interjornada",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node --env-file-if-exists=.env servidor.js", "build": "node scripts/montar-public.js", "atualizar-lista": "node --env-file-if-exists=.env scripts/atualizar-lista.js" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+}

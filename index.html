@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#711424">
+<title>Interjornada</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img src="icons/logo-branca.png" alt="CGB">Interjornada</h1>
+  <button id="instalar" class="mini" hidden>Instalar app</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Colaborador</h2>
+    <label>Nome ou chapa
+      <input id="busca" autocomplete="off" maxlength="80" placeholder="Digite o seu nome ou a chapa">
+    </label>
+    <ul id="opcoes" hidden></ul>
+    <div id="identificado" hidden>
+      <label>Chapa
+        <input id="chapa" inputmode="numeric" autocomplete="off" maxlength="20">
+      </label>
+      <label>Nome
+        <input id="nome" autocomplete="name" maxlength="80">
+      </label>
+    </div>
+    <p id="situacao" class="nota" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Parada da atividade</h2>
+    <div class="linha">
+      <label>Início do turno padrão
+        <input id="turno" type="time">
+      </label>
+      <label>Fim do turno padrão
+        <input id="turnoFim" type="time">
+      </label>
+    </div>
+    <label>Data e hora em que parou
+      <input id="parada" type="datetime-local">
+    </label>
+    <fieldset>
+      <legend>Repousos consecutivos</legend>
+      <label class="opcao"><input type="radio" name="repouso" value="0"><span>Nenhum<small>11h</small></span></label>
+      <label class="opcao"><input type="radio" name="repouso" value="1"><span>Um<small>24h + 11h</small></span></label>
+      <label class="opcao"><input type="radio" name="repouso" value="2"><span>Dois<small>48h + 11h</small></span></label>
+    </fieldset>
+  </section>
+
+  <section class="resultado" aria-live="polite">
+    <p>Retorno a partir de</p>
+    <strong id="retornoHora">--:--</strong>
+    <p id="retornoDia"></p>
+    <p id="detalhe"></p>
+  </section>
+
+  <section class="card">
+    <h2>Foto do registro</h2>
+    <p class="nota">Tirada na hora, com data, hora e localização gravadas.</p>
+    <video id="video" playsinline muted hidden></video>
+    <img id="previa" alt="Foto ou relatório do registro" hidden>
+    <button id="abrir" class="contorno">Abrir câmera</button>
+    <div id="controles" class="linha" hidden>
+      <button id="virar" class="secundario">Virar câmera</button>
+      <button id="capturar">Tirar foto</button>
+    </div>
+    <p id="erroCamera" class="aviso" role="alert"></p>
+  </section>
+
+  <div class="acoes">
+    <button id="salvar" disabled>Salvar e gerar relatório</button>
+    <p id="falta" class="nota" role="status"></p>
+    <button id="whats" class="whats" hidden>Enviar no WhatsApp</button>
+    <button id="novo" class="secundario" hidden>Novo registro</button>
+  </div>
+
+  <section class="historico">
+    <h2>Meus registros</h2>
+    <p class="nota">Ficam somente neste aparelho e são apagados após <span id="prazo"></span> dias.</p>
+    <p id="vazio" class="vazio" hidden>Nenhum registro ainda. O primeiro aparece aqui depois de salvo.</p>
+    <ul id="lista"></ul>
+  </section>
+
+  <footer><img src="icons/logo-cor.png" alt="CGB">Controle de interjornada</footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
